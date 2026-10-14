@@ -844,12 +844,14 @@
 10130 '
 10140 DATA 11,26,27,32,33,47,48:     'ESC, CLR, DEL CHR, INT, TAB, INS, DEL/EOL
 10150 DATA 53,67,68,73,94,97,-1:     'RVS,SCROL, LTRL, UNDL, RPT, CONT, Endflag
-10160 ' Map unshifted logical cursor key codes to ASCII codes
+10151 '
+10160 ' *** Map unshifted logical cursor key codes to ASCII codes
 10170 PRINT ESC$;"41";CHR$(88);CHR$(ASCCUP);            'Key 88 "Cursor up"   .
 10180 PRINT ESC$;"41";CHR$(89);CHR$(ASCCDN);            'Key 89 "Cursor down" .
 10190 PRINT ESC$;"41";CHR$(98);CHR$(ASCCLT);            'Key 98 "Cursor left" .
 10200 PRINT ESC$;"41";CHR$(99);CHR$(ASCCRT);            'Key 99 "Cursor right".
-10210 ' Map unshifted and shifted logical tab key codes to ASCII code "ESC"
+10201 '
+10210 ' *** Map unshifted and shifted logical tab key codes to ASCII code "ESC"
 10220 PRINT ESC$;"41";CHR$(33);CHR$(ASCESC);            'Key 33 "ESC"         .
 10230 PRINT ESC$;"42";CHR$(33);CHR$(ASCESC);            'Key 33 "ESC"         .
 10240 RETURN
