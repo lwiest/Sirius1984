@@ -437,7 +437,7 @@
 5340 RETURN
 5350 '
 5360 ' *** Suchen nach Maske
-5370 GOSUB 11450                                           'FLDSEARCH$() leeren
+5370 GOSUB 11450                                          'Feldsuchwerte leeren
 5380 MT$="STAMMSATZ SUCHEN NACH MASKE":MI$="G-011052" 'Einsprung nach Ende Suchen & Drucken
 5390 IF ISPRINT THEN MT$="SUCHEN & DRUCKEN NACH MASKE":MI$="G-013012"
 5400 GOSUB 13700                                                   'Basis-Maske
@@ -973,7 +973,7 @@
 11400 FOR I=1 TO FLDMAX:FLDDAT$(I)="":NEXT I
 11410 RETURN
 11420 '
-11430 ' *** FLDSEARCH$() leeren ***********************************************
+11430 ' *** Feldsuchwerte leeren **********************************************
 11440 '
 11450 FOR I=1 TO FLDMAX:FLDSEARCH$(I)="":NEXT I
 11460 RETURN
@@ -995,7 +995,7 @@
 11620 CLOSE #1
 11630 RETURN
 11640 '
-11650 ' *** Maske Feldwerte mit Feldplatzhalter ausgeben **********************
+11650 ' *** Maske: Feldwerte mit Feldplatzhalter ausgeben *********************
 11660 '
 11670 ' IN: FLDMAX
 11680 FOR I=1 TO FLDMAX
@@ -1006,7 +1006,7 @@
 11730 NEXT I
 11740 RETURN
 11750 '
-11760 ' *** Maske Feldnamen und Feldwerte mit Feldplatzhalter ausgeben ********
+11760 ' *** Maske: Feldnamen und Feldwerte mit Feldplatzhalter ausgeben *******
 11770 '
 11780 ' IN: FLDMAX
 11790 FOR I=1 TO FLDMAX
@@ -1019,7 +1019,7 @@
 11860 NEXT I
 11870 RETURN
 11880 '
-11890 ' *** Maske Feldnamen und Suchfeldwerte mit Feldplatzhalter ausgeben ****
+11890 ' *** Maske: Feldnamen und Suchfeldwerte mit Feldplatzhalter ausgeben ***
 11900 '
 11910 ' IN: FLDMAX
 11920 FOR I=1 TO FLDMAX
@@ -1040,8 +1040,8 @@
 12070 '
 12080 ' *** FIELDen der Stammsatz-Datei *************************************** 
 12090 '
-12100 OPEN "R",#2,"B:MV.DAT",462+27
-12110 FIELD #2,236+14 AS XSTAMMSATZDAT1$,225+13 AS XSTAMMSATZDAT2$
+12100 OPEN "R",#2,"B:MV.DAT",289
+12110 FIELD #2,250 AS XSTAMMSATZDAT1$,238 AS XSTAMMSATZDAT2$
 12120 RETURN
 12130 '
 12140 ' *** Stammsatz von Disk lesen ******************************************
