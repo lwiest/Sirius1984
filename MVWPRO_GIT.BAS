@@ -1047,21 +1047,21 @@
 12140 ' *** Stammsatz von Disk lesen ******************************************
 12150 '
 12160 GET #2,MBRNUM                                              'LW Compress?
-12170 P=1
+12170 POS=1
 12180 FOR I=1 TO 14
 12190   LNG=FLDLNG(I)+1
-12200   TMP$=MID$(XSTAMMSATZDAT1$,P,LNG)
+12200   TMP$=MID$(XSTAMMSATZDAT1$,POS,LNG)
 12210   L=ASC(LEFT$(TMP$,1))
 12220   FLDDAT$(I)=MID$(TMP$,2,L)
-12230   P=P+LNG
+12230   POS=POS+LNG
 12240 NEXT I
-12250 P=1
+12250 POS=1
 12260 FOR I=15 TO FLDMAX
 12270   LNG=FLDLNG(I)+1
-12280   TMP$=MID$(XSTAMMSATZDAT2$,P,LNG)
+12280   TMP$=MID$(XSTAMMSATZDAT2$,POS,LNG)
 12290   L=ASC(LEFT$(TMP$,1))
 12300   FLDDAT$(I)=MID$(TMP$,2,L)
-12310   P=P+LNG
+12310   POS=POS+LNG
 12320 NEXT I
 12330 RETURN
 12340 '
@@ -1092,9 +1092,11 @@
 12590 N$=Q$+" (J=Ja/N=Nein)":GOSUB 13490                    'Nachricht anzeigen
 12600 GOSUB 14070                                          'F-Tasten ausblenden
 12610 ANSWER$=INPUT$(1)
-12620 IF ANSWER$="J" OR ANSWER$="j" THEN ISYES=TRUE:RETURN
-12630 IF ANSWER$="N" OR ANSWER$="n" THEN ISYES=FALSE:RETURN
+12620 IF ANSWER$="J" OR ANSWER$="j" THEN ISYES=TRUE:GOTO 12641
+12630 IF ANSWER$="N" OR ANSWER$="n" THEN ISYES=FALSE:GOTO 12641
 12640 GOTO 12610
+12641 GOSUB 13630                                            'Nachricht löschen
+12642 RETURN
 12650 '
 12660 ' *** Testbereich 1 (Alpha) *********************************************
 12670 '
@@ -1591,15 +1593,15 @@
 17580 PRINT
 17590 PRINT I$;"32*************************** ";FORM3$
 17600 PRINT
-17610 PRINT I$;"33*************************** ";FORM1$
+17610 PRINT I$;"Höhe des Mitgliedsbeitrages : ";FORM1$
 17620 PRINT
-17630 PRINT I$;"34*************************** ";FORM3$
+17630 PRINT I$;"Höherer Beitrag ab          : ";FORM3$
 17640 PRINT
 17650 PRINT I$;"35*************************** ";FORM3$
 17660 PRINT
 17670 PRINT I$;"36*************************** ";FORM3$
 17680 PRINT
-17690 PRINT I$;"37*************************** ";FORM3$
+17690 PRINT I$;"Abschluß Ausbildung         : ";FORM3$
 17700 PRINT
 17710 PRINT I$;"38*************************** ";FORM3$
 17720 RETURN
