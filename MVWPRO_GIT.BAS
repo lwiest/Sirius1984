@@ -1181,7 +1181,7 @@
 13460 ' *** Nachricht anzeigen ************************************************
 13470 '
 13480 ' IN: N$ - Nachricht
-13490 PRINT FNCUR$(21,1);DELLINE$;
+13490 GOSUB 13630                                            'Nachricht löschen
 13500 IF N$<>"" THEN PRINT INVON$;" ";N$;" ";INVOFF$;
 13510 PRINT                              'LW workaround quirk in display driver
 13520 RETURN
@@ -1195,7 +1195,7 @@
 13600 '
 13610 ' *** Nachricht löschen *************************************************
 13620 '
-13630 N$="":GOSUB 13490                                     'Nachricht anzeigen
+13630 PRINT FNCUR$(21,1);DELLINE$;
 13640 RETURN
 13650 '
 13660 ' *** Bildschirmmaske - Basis *******************************************
