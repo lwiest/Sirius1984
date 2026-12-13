@@ -1604,14 +1604,14 @@
 17730 '
 17740 ' ### HILFE-TEXT ########################################################
 17750 '
-17760 ' *** Fielden der Hilfe-Text-Dateien ************************************
+17760 ' *** Hilfe-Text-Dateien fielden ****************************************
 17770 '
 17780 OPEN "R",#6,"MVWHELP.NDX",4
-17790   FIELD #6,2 AS XFIRSTLINE$,2 AS XLASTLINE$
+17790   FIELD #6,2 AS XFIRSTROW$,2 AS XLASTROW$
 17800   FOR I=1 TO HELPIDMAX
 17810     GET #6,I
-17820     HELPFIRSTROW(I)=CVI(XFIRSTLINE$)
-17830     HELPLASTROW(I)=CVI(XLASTLINE$)
+17820     HELPFIRSTROW(I)=CVI(XFIRSTROW$)
+17830     HELPLASTROW(I)=CVI(XLASTROW$)
 17840   NEXT I
 17850 CLOSE #6
 17860 '
@@ -1622,7 +1622,7 @@
 17910 ' *** Hilfe-Text-Seite anzeigen *****************************************
 17920 '
 17930 ' IN: HELPID
-17940 SAVEMT$=MT$:MT$="HILFE":GOSUB 13700:MT$=SAVEMT$              'Basis-Maske
+17940 SAVMT$=MT$:MT$="HILFE":GOSUB 13700:MT$=SAVMT$                'Basis-Maske
 17950 PRINT HOME$
 17960 FIRSTROW=HELPFIRSTROW(HELPID)
 17970 LASTROW=HELPLASTROW(HELPID)
