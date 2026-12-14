@@ -98,9 +98,11 @@
 2086 '
 2087 DEF FNCUR$(R,C)=ESC$+"Y"+CHR$(31+R)+CHR$(31+C)       'Cursor positionieren
 2088 HOME$=FNCUR$(3,1)                                    'Cursor Home Position
-2089 ' 
-2090 ON ERROR GOTO 18110                               'Programmfehler abfangen
-2091 '
+2089 '
+2090 DEF FNPAD$(R,C,A$,L)=FNCUR$(R,C)+HION$+A$+HIOFF$+STRING$(L-LEN(A$,".")
+2091 ' 
+2092 ON ERROR GOTO 18110                               'Programmfehler abfangen
+2099 '
 2100 GOSUB 10050    'Tasten deaktivieren, ASCII-Codes für Cursortasten vergeben
 2120 '
 2130 ' *** Beginn des Mitgliederverwaltungsprogramms **************************
@@ -174,7 +176,7 @@
 2730   F=F+1:IF F>FLDMAX THEN F=1
 2740   GOTO 2670
 2750 IF CKEY=0 THEN 2800                              'Cursortasten verarbeiten
-2760   PRINT FNCUR$(R,C);HION$;FLDDAT$(F);HIOFF$;STRING$(LNG-LEN(FLDDAT$(F)),".")
+2760   PRINT FNPAD$(R,C,FLDDAT$(F),LNG)
 2770   IF CKEY=CKEYUP THEN F=F-1:IF F<1 THEN F=FLDMAX
 2780   IF CKEY=CKEYDN THEN F=F+1:IF F>FLDMAX THEN F=1
 2790   GOTO 2670
@@ -245,7 +247,7 @@
 3450   F=F+1:IF F>FLDMAX THEN F=1
 3460   GOTO 3390
 3470 IF CKEY=0 THEN 3520                              'Cursortasten verarbeiten
-3480   PRINT FNCUR$(R,C);HION$;FLDDAT$(F);HIOFF$;STRING$(LNG-LEN(FLDDAT$(F)),".")
+3480   PRINT FNPAD$(R,C,FLDDAT$(F),LNG)
 3490   IF CKEY=CKEYUP THEN F=F-1:IF F<1 THEN F=FLDMAX
 3500   IF CKEY=CKEYDN THEN F=F+1:IF F>FLDMAX THEN F=1
 3510   GOTO 3390
@@ -307,7 +309,7 @@
 4050   F=5
 4060   FLDDAT$(F)="ausgetreten"
 4070   R=FLDROW(F):C=FLDCOL(F)+COLSEP:LNG=FLDLNG(F)
-4080   PRINT FNCUR$(R,C);HION$;FLDDAT$(F);HIOFF$;STRING$(LNG-LEN(FLDDAT$(F)),".")               
+4080   PRINT FNPAD$(R,C,FLDDAT$(F),LNG)
 4090   N$="Stammsatz wird gespeichert...":GOSUB 13570 'Nachricht anzeigen, F-Tasten ausblenden
 4100   GOSUB 12380                                         'Stammsatz speichern
 4110   GOSUB 13630                                           'Nachricht löschen
@@ -459,8 +461,7 @@
 5560   SEARCHMODE=BYMASK                                                  '<F5>
 5570   IF ISPRINT THEN 8410 ELSE 5690             'Suchen oder Suchen & Drucken
 5580 IF CKEY=0 THEN 5640                              'Cursortasten verarbeiten
-5590   PRINT FNCUR$(R,C);HION$;FLDSEARCH$(F);HIOFF$;
-5600   PRINT STRING$(LNG-LEN(FLDSEARCH$(F)),".")
+5590   PRINT FNPAD$(R,C,FLDSEARCH$(F),LNG)
 5610   IF CKEY=CKEYUP THEN F=F-1:IF F<1 THEN F=FLDMAX
 5620   IF CKEY=CKEYDN THEN F=F+1:IF F>FLDMAX THEN F=1
 5630   GOTO 5450
@@ -1001,8 +1002,7 @@
 11680 FOR I=1 TO FLDMAX
 11690   R=FLDROW(I)
 11700   C=FLDCOL(I)+COLSEP
-11710   PRINT FNCUR$(R,C);HION$;FLDDAT$(I);HIOFF$;
-11720   PRINT STRING$(FLDLNG(I)-LEN(FLDDAT$(I)),".")
+11710   PRINT FNPAD$(R,C,FLDDAT$(I),FLDLNG(I))
 11730 NEXT I
 11740 RETURN
 11750 '
@@ -1014,8 +1014,7 @@
 11810   C=FLDCOL(I)
 11820   PRINT FNCUR$(R,C);FLDNAM$(I)
 11830   C=C+COLSEP
-11840   PRINT FNCUR$(R,C);HION$;FLDDAT$(I);HIOFF$;
-11850   PRINT STRING$(FLDLNG(I)-LEN(FLDDAT$(I)),".")               
+11840   PRINT FNPAD$(R,C,FLDDAT$(I),FLDLNG(I))
 11860 NEXT I
 11870 RETURN
 11880 '
@@ -1027,8 +1026,7 @@
 11940   C=FLDCOL(I)
 11950   PRINT FNCUR$(R,C);FLDNAM$(I)
 11960   C=C+COLSEP
-11970   PRINT FNCUR$(R,C);HION$;FLDSEARCH$(I);HIOFF$;
-11980   PRINT STRING$(FLDLNG(I)-LEN(FLDSEARCH$(I)),".")               
+11970   PRINT FNPAD$(R,C,FLDSEARCH$(I),FLDLNG(I))
 11990 NEXT I
 12000 RETURN
 12010 '
@@ -1040,7 +1038,7 @@
 12070 '
 12080 ' *** FIELDen der Stammsatz-Datei *************************************** 
 12090 '
-12100 OPEN "R",#2,"B:MV.DAT",289
+12100 OPEN "R",#2,"B:MV.DAT",489
 12110 FIELD #2,250 AS XSTAMMSATZDAT1$,238 AS XSTAMMSATZDAT2$
 12120 RETURN
 12130 '
@@ -1616,7 +1614,7 @@
 17850 CLOSE #6
 17860 '
 17870 OPEN "R",#6,"MVWHELP.DAT",64
-17880 FIELD #6,2 AS XINDENT$,2 AS XLENGTH$,60 AS XROWTEXT$
+17880 FIELD #6,2 AS XINDENT$,2 AS XLENGTH$,60 AS XTEXT$
 17890 RETURN
 17900 '
 17910 ' *** Hilfe-Text-Seite anzeigen *****************************************
@@ -1630,7 +1628,7 @@
 17990   GET #6,I
 18000   INDENT=CVI(XINDENT$)
 18010	LENGTH=CVI(XLENGTH$)
-18020   PRINT TAB(INDENT);LEFT$(XROWTEXT$,LENGTH)
+18020   PRINT TAB(INDENT);LEFT$(XTEXT$,LENGTH)
 18030 NEXT I
 18040 GOSUB 14270                                      'Rückkehr aus Hilfe-Text
 18050 RETURN
