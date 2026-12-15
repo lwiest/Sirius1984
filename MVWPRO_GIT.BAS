@@ -99,7 +99,7 @@
 2087 DEF FNCUR$(R,C)=ESC$+"Y"+CHR$(31+R)+CHR$(31+C)       'Cursor positionieren
 2088 HOME$=FNCUR$(3,1)                                    'Cursor Home Position
 2089 '
-2090 DEF FNPAD$(R,C,A$,L)=FNCUR$(R,C)+HION$+A$+HIOFF$+STRING$(L-LEN(A$,".")
+2090 DEF FNPAD$(R,C,A$,L)=FNCUR$(R,C)+HION$+A$+HIOFF$+STRING$(L-LEN(A$),".")
 2091 ' 
 2092 ON ERROR GOTO 18110                               'Programmfehler abfangen
 2099 '
@@ -112,7 +112,7 @@
 2170 IF NOT ISYES THEN 18240                                      'Programmende
 2180 '
 2190 N$="Einen Moment bitte...":GOSUB 13490                 'Nachricht anzeigen
-2200 GOSUB 11510                                                 'MBRMAX lesen
+2200 GOSUB 11510                                                  'MBRMAX lesen
 2210 GOSUB 10970                              'Stammsatzfeld-Definitionen lesen
 2220 GOSUB 12100                                       'Stammsatz-Datei fielden
 2230 GOSUB 14370                           'Verwendungsnachweis-Dateien fielden
@@ -122,7 +122,7 @@
 2252 SEARCHNUMSMAX=2
 2253 DIM SEARCHNUMS$(SEARCHNUMSMAX)
 2254 TMP$=STR$(1):SEARCHNUMS$(1)=MID$(TMP$,2,99)
-2255 TMP$=STR$(MBRMAX):SEARCHNUMS$(2)=MID$(TMP$,2,99)
+2255 ' *** TODO TMP$=STR$(MBRMAX):SEARCHNUMS$(2)=MID$(TMP$,2,99)
 2256 DIM SEARCHNUMSROW(SEARCHNUMSMAX)
 2257 SEARCHNUMSROW(1)=4
 2258 SEARCHNUMSROW(2)=6
@@ -218,7 +218,7 @@
 3180 TEXTIN$=SAVMBRNUMEDIT$
 3181 GOSUB 10380                                                'Feld-Eingabe+1
 3182 SAVMBRNUMEDIT$=TEXTOUT$
-3190 IF FKEY=1 THEN HELPID=G0110201:GOSUB 17940:GOTO 3080 'Hilfe-Text 'TODO: Wert geht verloren
+3190 IF FKEY=1 THEN HELPID=G0110201:GOSUB 17940:GOTO 3080           'Hilfe-Text
 3200 IF FKEY=2 THEN 2440
 3210 IF FKEY=3 THEN 2290
 3220 IF FKEY=4 THEN GOSUB 14130:GOTO 3180                 'Zum Hauptmenü?-Frage
@@ -287,7 +287,7 @@
 3850 TEXTIN$=SAVMBRNUMDELETE$
 3851 GOSUB 10380                                                'Feld-Eingabe+1
 3852 SAVMBRNUMDELETE$=TEXTOUT$
-3860 IF FKEY=1 THEN HELPID=G0110300:GOSUB 17940:GOTO 3740 'Hilfe-Text 'TODO: Wert geht verloren
+3860 IF FKEY=1 THEN HELPID=G0110300:GOSUB 17940:GOTO 3740           'Hilfe-Text
 3870 IF FKEY=2 THEN 2440
 3880 IF FKEY=3 THEN 2290
 3890 IF FKEY=4 THEN GOSUB 14130:GOTO 3850                 'Zum Hauptmenü?-Frage
@@ -330,7 +330,7 @@
 4260 TEXTIN$=SAVMBRNUMPRINT$
 4261 GOSUB 10380                                                'Feld-Eingabe+1
 4262 SAVMBRNUMPRINT$=TEXTOUT$
-4270 IF FKEY=1 THEN HELPID=G0110400:GOSUB 17940:GOTO 4160 'Hilfe-Text 'TODO: Wert geht verloren
+4270 IF FKEY=1 THEN HELPID=G0110400:GOSUB 17940:GOTO 4160           'Hilfe-Text
 4280 IF FKEY=2 THEN 2440
 4290 IF FKEY=3 THEN 2290
 4300 IF FKEY=4 THEN GOSUB 14130:GOTO 4260                 'Zum Hauptmenü?-Frage
@@ -376,7 +376,11 @@
 4710 IF FKEY=4 THEN GOSUB 14130:GOTO 4630                 'Zum Hauptmenü?-Frage
 4720 '
 4730 ' *** Suchen nach Nummern
-4740 MT$="STAMMSATZ SUCHEN NACH NUMMERN":MI$="G-011051"
+4740 IF SEARCHNUMS$(2)<>"" THEN 4769
+4741 GOSUB 11510                                                  'MBRMAX lesen
+4742 TMP$=STR$(MBRMAX):SEARCHNUMS$(2)=MID$(TMP$,2,99)
+4743 '
+4769 MT$="STAMMSATZ SUCHEN NACH NUMMERN":MI$="G-011051"
 4770 IF ISPRINT THEN MT$="SUCHEN & DRUCKEN NACH NUMMERN":MI$="G-013011"
 4780 GOSUB 13700                                                   'Basis-Maske
 4790 FKEYS$="<F5>=Suchen":IF ISPRINT THEN FKEYS$="<F5>=Suchen & Drucken"
@@ -403,7 +407,7 @@
 4980 IF FKEY<>1 THEN 5020                                 'F-Tasten verarbeiten
 4990   HELPID=G0110510:IF ISPRINT THEN HELPID=G0130110
 5000   GOSUB 17940                                                  'Hilfe-Text
-5010   GOTO 4760                                    'TODO: Werte gehen verloren
+5010   GOTO 4769
 5020 IF FKEY=2 THEN 4530
 5030 IF FKEY=3 THEN 2290
 5040 IF FKEY=4 THEN GOSUB 14130:GOTO 4970                 'Zum Hauptmenü?-Frage
@@ -474,11 +478,11 @@
 5700   GOSUB 13700                                                 'Basis-Maske
 5710   GOSUB 11400                                             'Leere FLDDAT$()
 5720   GOSUB 11790        'Feldnamen und Feldwerte mit Feldplatzhalter ausgeben
-5730   MBRNUM=NUMSUCH1                                'Init Suche nach Nummern
+5730   MBRNUM=NUMSUCH1                                 'Init Suche nach Nummern
 5740   GOTO 5920
 5750 '
 5760 GOSUB 14070                                           'F-Tasten ausblenden
-5770 MBRNUM=0                                           'Init Suche nach Maske
+5770 MBRNUM=0                                            'Init Suche nach Maske
 5780 GOSUB 6780                                        'Nächsten Treffer suchen
 5790 IF MBRNUM<>-1 THEN 5920
 5800   N$="Kein Suchtreffer. Mit <F2> neue Suche.":GOSUB 13490       'Nachricht anzeigen
@@ -508,7 +512,7 @@
 6040 GOTO 5940
 6050 '
 6060 ' *** <F2> Zurück
-6070 IF SEARCHMODE=BYNUMS THEN 4750 ELSE 5380       'TODO: Werte gehen verloren
+6070 IF SEARCHMODE=BYNUMS THEN 4769 ELSE 5380
 6080 '
 6090 ' *** <F4> Hauptmenü
 6100 GOSUB 14130                                          'Zum Hauptmenü?-Frage
@@ -518,15 +522,15 @@
 6140 GOSUB 14070                                           'F-Tasten ausblenden
 6150 IF SEARCHMODE=BYMASK THEN 6220
 6160 '
-6170 MBRNUM=MBRNUM-1                            'Suchen rückwärts nach Nummer
+6170 MBRNUM=MBRNUM-1                              'Suchen rückwärts nach Nummer
 6180 IF MBRNUM>=NUMSUCH1 THEN 6300 
 6190 MBRNUM=NUMSUCH1
 6200 GOTO 6270
 6210 '       
-6220 TMP=MBRNUM                                   'Suchen rückwärts nach Maske
+6220 TMP=MBRNUM                                    'Suchen rückwärts nach Maske
 6230 GOSUB 6700                                      'Vorherigen Treffer suchen
 6240 IF MBRNUM<>-1 THEN 6300
-6250 MBRNUM=TMP                                       'Keinen Treffer gefunden
+6250 MBRNUM=TMP                                        'Keinen Treffer gefunden
 6260 '
 6270 N$="Suchbeginn erreicht":GOSUB 13490       'Suchbeginn erreicht 'Nachricht anzeigen
 6280 GOTO 5940
@@ -538,15 +542,15 @@
 6340 GOSUB 14070                                           'F-Tasten ausblenden
 6350 IF SEARCHMODE=BYMASK THEN 6420
 6360 '
-6370 MBRNUM=MBRNUM+1                             'Suchen vorwärts nach Nummer
+6370 MBRNUM=MBRNUM+1                               'Suchen vorwärts nach Nummer
 6380 IF MBRNUM<=NUMSUCH2 THEN 6500
 6390 MBRNUM=NUMSUCH2
 6400 GOTO 6470
 6410 '
-6420 TMP=MBRNUM                                     'Suche vorwärts nach Maske
+6420 TMP=MBRNUM                                      'Suche vorwärts nach Maske
 6430 GOSUB 6780                                        'Nächsten Treffer suchen
 6440 IF MBRNUM<>-1 THEN 6500
-6450 MBRNUM=TMP                                       'Keinen Treffer gefunden
+6450 MBRNUM=TMP                                        'Keinen Treffer gefunden
 6460 '
 6470 N$="Suchende erreicht":GOSUB 13490           'Suchende erreicht 'Nachricht anzeigen
 6480 GOTO 5940
@@ -615,7 +619,7 @@
 7110 '
 7120 ' ######################### Verwendungsnachweis ##########################
 7130 '
-7140 GOSUB 11510                             'Einsprung MVW-Menü 'MBRMAX lesen
+7140 GOSUB 11510                             'Einsprung MVW-Menü  'MBRMAX lesen
 7150 VNFLAG=TRUE
 7160 '
 7170 ' Verwendungsnachweis-Menü ***********************************************
@@ -726,7 +730,7 @@
 8200 TEXTIN$=SAVPRINTDAT$
 8201 GOSUB 10380                                                'Feld-Eingabe+1
 8202 SAVPRINTDAT$=TEXTOUT$
-8210 IF FKEY<>1 THEN 8260       'F-Tasten verarbeiten 'TODO: Wert geht verloren
+8210 IF FKEY<>1 THEN 8260                                 'F-Tasten verarbeiten
 8220   IF NKEY=1 THEN HELPID=G0130101
 8230   IF NKEY=2 THEN HELPID=G0130200
 8240   GOSUB 17940                                                  'Hilfe-Text
@@ -787,7 +791,7 @@
 8790 ' *** Suchen zuende
 8800 GOSUB 13630                                             'Nachricht löschen
 8810 IF ISCOMPLETE THEN ISCOMPLETE=FALSE:GOTO 7970       'TODO: Very hackish...
-8820 IF SEARCHMODE=BYNUMS THEN 4740 ELSE 5380            'TODO: Very hackish...
+8820 IF SEARCHMODE=BYNUMS THEN 4769 ELSE 5380            'TODO: Very hackish...
 8830 '
 8840 ' *** Datenblatt drucken *************************************************
 8850 '
@@ -804,7 +808,7 @@
 8960 TEXTIN$=SAVPRINTSHEET$
 8961 GOSUB 10380                                                'Feld-Eingabe+1
 8962 SAVPRINTSHEET$=TEXTOUT$
-8970 IF FKEY=1 THEN HELPID=G0130300:GOSUB 17940:GOTO 8860 'Hilfe-Text 'TODO: Wert geht verloren
+8970 IF FKEY=1 THEN HELPID=G0130300:GOSUB 17940:GOTO 8860           'Hilfe-Text
 8980 IF FKEY=2 THEN 7970
 8990 IF FKEY=3 THEN 2290
 9000 IF FKEY=4 THEN GOSUB 14130:GOTO 8960                 'Zum Hauptmenü?-Frage
@@ -1044,22 +1048,22 @@
 12130 '
 12140 ' *** Stammsatz von Disk lesen ******************************************
 12150 '
-12160 GET #2,MBRNUM                                              'LW Compress?
-12170 POS=1
+12160 GET #2,MBRNUM                                               'LW Compress?
+12170 P=1
 12180 FOR I=1 TO 14
 12190   LNG=FLDLNG(I)+1
-12200   TMP$=MID$(XSTAMMSATZDAT1$,POS,LNG)
+12200   TMP$=MID$(XSTAMMSATZDAT1$,P,LNG)
 12210   L=ASC(LEFT$(TMP$,1))
 12220   FLDDAT$(I)=MID$(TMP$,2,L)
-12230   POS=POS+LNG
+12230   P=P+LNG
 12240 NEXT I
-12250 POS=1
+12250 P=1
 12260 FOR I=15 TO FLDMAX
 12270   LNG=FLDLNG(I)+1
-12280   TMP$=MID$(XSTAMMSATZDAT2$,POS,LNG)
+12280   TMP$=MID$(XSTAMMSATZDAT2$,P,LNG)
 12290   L=ASC(LEFT$(TMP$,1))
 12300   FLDDAT$(I)=MID$(TMP$,2,L)
-12310   POS=POS+LNG
+12310   P=P+LNG
 12320 NEXT I
 12330 RETURN
 12340 '
@@ -1295,7 +1299,7 @@
 14620 ' **** ERSTE SEITE FINDEN & LESEN ***************************************
 14630 '
 14640 ' IN: MBRNUM
-14650 GET #3,MBRNUM+1                                             'Index-Datei
+14650 GET #3,MBRNUM+1                                              'Index-Datei
 14660 CPOINT=VAL(XVNPOINT0$)
 14670 GET #5,CPOINT:GOSUB 15700                                    'Daten lesen
 14680 BLATT=1
