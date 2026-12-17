@@ -12,8 +12,27 @@
 1190 TRUE=-1
 1200 FALSE=0
 1210 '
-1220 FLDMAX=27                                          'Anzahl Stammsatzfelder
-1230 DIM FLDNAM$(FLDMAX)                                       'Name des Feldes
+1212 CKEYUP=1                                    'Werte von CKEY (Cursortasten)
+1213 CKEYDN=2
+1214 CKEYLT=3
+1215 CKEYRT=4
+1216 '
+1217 ASCBSP=8    'Werte von ASCC (ASCII-Code des ersten eingegebenen Feldwerts)
+1218 ASCRET=13
+1219 ASCESC=27
+1220 ASC0=48
+1221 ASC1=49
+1222 ASCCUP=200
+1223 ASCCDN=201
+1224 ASCCLT=202
+1225 ASCCRT=203
+1226 ASCF1=241
+1227 ASCF4=244
+1228 ASCF9=249
+1229 ASCF9=249
+1230 '
+1234 FLDMAX=27                                          'Anzahl Stammsatzfelder
+1235 DIM FLDNAM$(FLDMAX)                                       'Name des Feldes
 1240 DIM FLDISMAND(FLDMAX)                             'Muss-Feld (TRUE, FALSE)
 1250 DIM FLDROW(FLDMAX)                           'Zeile des Feldnamens (1..25)
 1260 DIM FLDCOL(FLDMAX)                          'Spalte des Feldnamens (1..80)
@@ -23,39 +42,20 @@
 1300 DIM FLDDAT$(FLDMAX)                                    'Stammsatzfelddaten
 1310 DIM FLDSEARCH$(FLDMAX)                                 'Stammsatzsuchdaten
 1320 '
+1321 SAVMBRNUMEDIT$=""
+1322 SAVMBRNUMDELETE$=""
+1323 SAVMBRNUMPRINT$=""
+1324 SAVVNNUMEDIT$=""
+1325 SAVPRINTDAT$=""
+1326 SAVPRINTSHEET$=""
+1327 '
 1390 BYNUMS=1                                             'Werte von SEARCHMODE
 1400 BYMASK=2
 1410 '
-1600 CKEYUP=1                                    'Werte von CKEY (Cursortasten)
-1610 CKEYDN=2
-1620 CKEYLT=3
-1630 CKEYRT=4
-1640 '
-1650 ASCBSP=8    'Werte von ASCC (ASCII-Code des ersten eingegebenen Feldwerts)
-1660 ASCRET=13
-1670 ASCESC=27
-1680 ASC0=48
-1690 ASC1=49
-1700 ASCCUP=200
-1710 ASCCDN=201
-1720 ASCCLT=202
-1730 ASCCRT=203
-1740 ASCF1=241
-1750 ASCF4=244
-1760 ASCF9=249
-1770 ASCF9=249
-1780 '
 1790 HELPIDMAX=23                                     'Anzahl Hilfe-Text-Seiten
 1800 DIM HELPFIRSTROW(HELPIDMAX)
 1810 DIM HELPLASTROW(HELPIDMAX)
 1820 '
-1821 SAVMBRNUMEDIT$=""
-1822 SAVMBRNUMDELETE$=""
-1823 SAVMBRNUMPRINT$=""
-1824 SAVVNNUMEDIT$=""
-1825 SAVPRINTDAT$=""
-1826 SAVPRINTSHEET$=""
-1829 ' 
 1830 G0100000=1                                           'Mitgliederverwaltung
 1840 G0110000=2                                                'Stammsatzpflege
 1850 G0110100=3                                              'Stammsatz anlegen
@@ -96,12 +96,14 @@
 2083 DELLINE$=ESC$+"K"                                           'Zeile löschen
 2085 DELHIGH$=ESC$+"+"                                'LW Helle Schrift löschen
 2086 '
-2087 DEF FNCUR$(R,C)=ESC$+"Y"+CHR$(31+R)+CHR$(31+C)       'Cursor positionieren
+2087 DEF FNCUR$(ROW,COL)=ESC$+"Y"+CHR$(31+ROW)+CHR$(31+COL) 'Cursor positionieren
 2088 HOME$=FNCUR$(3,1)                                    'Cursor Home Position
 2089 '
-2090 DEF FNPAD$(R,C,A$,L)=FNCUR$(R,C)+HION$+A$+HIOFF$+STRING$(L-LEN(A$),".")
-2091 ' 
-2092 ON ERROR GOTO 18110                               'Programmfehler abfangen
+2090 DEF FNPAD$(ROW,COL,A$,LNG)=FNCUR$(ROW,COL)+HION$+A$+HIOFF$+STRING$(LNG-LEN(A$),".")
+2091 '
+2092 DEF FNNUM$(I)=MID$(STR$(I),2,99)                 'Convert number to string
+2097 ' 
+2098 ON ERROR GOTO 18110                               'Programmfehler abfangen
 2099 '
 2100 GOSUB 10050    'Tasten deaktivieren, ASCII-Codes für Cursortasten vergeben
 2120 '
@@ -121,8 +123,8 @@
 2251 '
 2252 SEARCHNUMSMAX=2
 2253 DIM SEARCHNUMS$(SEARCHNUMSMAX)
-2254 TMP$=STR$(1):SEARCHNUMS$(1)=MID$(TMP$,2,99)
-2255 ' *** TODO TMP$=STR$(MBRMAX):SEARCHNUMS$(2)=MID$(TMP$,2,99)
+2254 SEARCHNUMS$(1)=FNNUM$(1)
+2255 '*** TODO SEARCHNUMS$(2)=FNNUM$(MBRMAX)
 2256 DIM SEARCHNUMSROW(SEARCHNUMSMAX)
 2257 SEARCHNUMSROW(1)=4
 2258 SEARCHNUMSROW(2)=6
@@ -378,7 +380,7 @@
 4730 ' *** Suchen nach Nummern
 4740 IF SEARCHNUMS$(2)<>"" THEN 4769
 4741 GOSUB 11510                                                  'MBRMAX lesen
-4742 TMP$=STR$(MBRMAX):SEARCHNUMS$(2)=MID$(TMP$,2,99)
+4742 SEARCHNUMS$(2)=FNNUM$(MBRMAX)
 4743 '
 4769 MT$="STAMMSATZ SUCHEN NACH NUMMERN":MI$="G-011051"
 4770 IF ISPRINT THEN MT$="SUCHEN & DRUCKEN NACH NUMMERN":MI$="G-013011"
@@ -1154,9 +1156,9 @@
 13170 D2=VAL(D2$):IF D2<1 OR D2>12 THEN 13290
 13180 D3=VAL(D3$) 
 13190 ' TODO: Genauere Verprobung
-13200 D1$=STR$(D1):D1$=MID$(D1$,2,99):IF D1<10 THEN D1$="0"+D1$
-13210 D2$=STR$(D2):D2$=MID$(D2$,2,99):IF D2<10 THEN D2$="0"+D2$
-13220 D3$=STR$(D3):D3$=MID$(D3$,2,99):IF D3<10 THEN D3$="0"+D3$
+13200 D1$=FNNUM$(D1):IF D1<10 THEN D1$="0"+D1$
+13210 D2$=FNNUM$(D2):IF D2<10 THEN D2$="0"+D2$
+13220 D3$=FNNUM$(D3):IF D3<10 THEN D3$="0"+D3$
 13230 DATUM$=D1$+"."+D2$+"."+D3$
 13240 GOTO 13320
 13250 '
