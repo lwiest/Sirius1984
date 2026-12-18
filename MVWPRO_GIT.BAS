@@ -534,7 +534,7 @@
 6240 IF MBRNUM<>-1 THEN 6300
 6250 MBRNUM=TMP                                        'Keinen Treffer gefunden
 6260 '
-6270 N$="Suchbeginn erreicht":GOSUB 13490       'Suchbeginn erreicht 'Nachricht anzeigen
+6270 N$="Suchbeginn erreicht":GOSUB 13490                   'Nachricht anzeigen
 6280 GOTO 5940
 6290 '
 6300 GOSUB 6540                                 'Suchtreffer lesen und anzeigen
@@ -554,7 +554,7 @@
 6440 IF MBRNUM<>-1 THEN 6500
 6450 MBRNUM=TMP                                        'Keinen Treffer gefunden
 6460 '
-6470 N$="Suchende erreicht":GOSUB 13490           'Suchende erreicht 'Nachricht anzeigen
+6470 N$="Suchende erreicht":GOSUB 13490                     'Nachricht anzeigen
 6480 GOTO 5940
 6490 '
 6500 GOSUB 6540                                 'Suchtreffer lesen und anzeigen
@@ -576,7 +576,8 @@
 6660 GOTO 5940                                                    'Neue Eingabe
 6670 '
 6680 ' *** SUB Vorherigen Treffer suchen
-6690 ' IN: MBRNUM OUT: MBRNUM oder -1 wenn kein Treffer
+6690 ' IN:  MBRNUM
+6691 ' OUT: MBRNUM oder MBRNUM=-1 wenn kein Treffer
 6700 MBRNUM=MBRNUM-1
 6710 IF MBRNUM<1 THEN 6840
 6720 GOSUB 6880                                                       'Treffer?
@@ -584,7 +585,8 @@
 6740 RETURN
 6750 '
 6760 ' *** SUB Nächsten Treffer suchen
-6770 ' IN: MBRNUM OUT: MBRNUM oder -1 wenn kein Treffer
+6770 ' IN:  MBRNUM
+6771 ' OUT: MBRNUM oder MBRNUM=-1 wenn kein Treffer
 6780 MBRNUM=MBRNUM+1
 6790 IF MBRNUM>MBRMAX THEN 6840
 6800 GOSUB 6880                                                       'Treffer?
@@ -595,6 +597,8 @@
 6850 RETURN
 6860 '
 6870 ' *** SUB Treffer?
+6871 ' IN:  ...
+6872 ' OUT: ISMATCH (TRUE, FALSE)
 6880 N$="Vergleiche Stammsatz"+STR$(MBRNUM)+"...":GOSUB 13490      'Nachricht anzeigen
 6890 GOSUB 12160                                               'Stammsatz lesen
 6900 FOR I=1 TO FLDMAX
@@ -711,11 +715,11 @@
 7990 PRINT FNCUR$(4,30);"1 - Suchen & Drucken"
 8000 PRINT FNCUR$(6,30);"2 - Komplett drucken"
 8010 PRINT FNCUR$(8,30);"3 - Datenblatt drucken"
-8020 NKEYMAX=3:FKEYMAX=4:GOSUB 13970                              'Menü-Eingabe
-8030 IF NKEY THEN ON NKEY GOTO 8100,8100,8860
-8040 ON FKEY GOTO 8050,2290,2290,8060
-8050 HELPID=G0130000:GOSUB 17940:GOTO 7970                          'Hilfe-Text
-8060 GOSUB 14130:GOTO 8020                                'Zum Hauptmenü?-Frage
+8020 FKEYMAX=4:NKEYMAX=3:GOSUB 13970                              'Menü-Eingabe
+8030 IF FKEY THEN ON FKEY GOTO 8050,2290,2290,8060           'TODO Entprellung?
+8040 ON NKEY GOTO 8100,8100,8860
+8050 HELPID=G0130000:GOSUB 17940:GOTO 7970                     '<F1> Hilfe-Text
+8060 GOSUB 14130:GOTO 8020                           '<F4> Zum Hauptmenü?-Frage
 8070 '
 8080 ' *** Suchen & Drucken, Komplett drucken *********************************
 8090 '
@@ -735,8 +739,7 @@
 8210 IF FKEY<>1 THEN 8260                                 'F-Tasten verarbeiten
 8220   IF NKEY=1 THEN HELPID=G0130101
 8230   IF NKEY=2 THEN HELPID=G0130200
-8240   GOSUB 17940                                                  'Hilfe-Text
-8250   GOTO 8100
+8240   GOSUB 17940:GOTO 8100                                        'Hilfe-Text
 8260 IF FKEY=2 THEN 7970
 8270 IF FKEY=3 THEN 2290
 8280 IF FKEY=4 THEN GOSUB 14130:GOTO 8200                 'Zum Hauptmenü?-Frage
@@ -748,7 +751,7 @@
 8340 ISPRINT=TRUE 
 8350 IF NKEY=2 THEN 8470
 8360 '
-8370 ' *** Suchen nach Nummern und Maske
+8370 ' *** Suchen nach Nummern oder Maske
 8380 GOTO 4530                                  'Stammsatz suchen (und drucken)
 8390 ' *** Rückkehr aus "Stammsatz suchen"
 8400 ' IN: SEARCHMODE (BYNUMS, BYMASK), NUMSUCH1, NUMSUCH2, FLDSEARCH$()
@@ -769,7 +772,7 @@
 8550 GOSUB 16590                                 'Mitgliedsliste drucken (Kopf)
 8560 IF SEARCHMODE=BYMASK THEN 8690
 8570 '
-8580 ' *** Suchen nach Nummern
+8580 ' *** Suchen & drucken nach Nummern
 8590 FOR MBRNUM=NUMSUCH1 TO NUMSUCH2
 8600   GOSUB 12160                                             'Stammsatz lesen
 8610   IF INSTR(FLDDAT$(5),"ausgetreten")>0 THEN 8630
@@ -779,7 +782,7 @@
 8650 NEXT MBRNUM
 8660 GOTO 8800
 8670 ' 
-8680 ' *** Suchen nach Maske
+8680 ' *** Suchen & drucken nach Maske
 8690 MBRNUM=0
 8700 GOSUB 6780                                        'Nächsten Treffer suchen
 8710 IF MBRNUM=-1 THEN 8800
@@ -790,7 +793,7 @@
 8760   IF ISYES THEN 8800
 8770 GOTO 8700
 8780 '
-8790 ' *** Suchen zuende
+8790 ' *** Suchen & drucken zuende
 8800 GOSUB 13630                                             'Nachricht löschen
 8810 IF ISCOMPLETE THEN ISCOMPLETE=FALSE:GOTO 7970       'TODO: Very hackish...
 8820 IF SEARCHMODE=BYNUMS THEN 4769 ELSE 5380            'TODO: Very hackish...
@@ -1478,7 +1481,6 @@
 16400 '
 16410 ' OUT: ISYES (TRUE, FALSE)
 16420 Q$="Ist der Drucker eingeschaltet und bereit zur Ausgabe?":GOSUB 12590 'Ja/Nein-Frage
-16430 GOSUB 13630                                            'Nachricht löschen
 16440 RETURN
 16450 '
 16460 ' *** Druck abbrechen?-Frage ********************************************
