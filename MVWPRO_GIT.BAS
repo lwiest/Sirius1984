@@ -49,6 +49,14 @@
 1325 SAVPRINTDAT$=""
 1326 SAVPRINTSHEET$=""
 1327 '
+1328 SEARCHNUMSMAX=2
+1329 DIM SEARCHNUMS$(SEARCHNUMSMAX)
+1330 SEARCHNUMS$(1)="1"
+1331 '*** TODO SEARCHNUMS$(2)=FNNUM$(MEMMAX)
+1332 DIM SEARCHNUMSROW(SEARCHNUMSMAX)
+1333 SEARCHNUMSROW(1)=4
+1334 SEARCHNUMSROW(2)=6
+1335 '
 1390 BYNUMS=1                                             'Werte von SEARCHMODE
 1400 BYMASK=2
 1410 '
@@ -79,7 +87,7 @@
 2030 G0130200=21                                           'Komplettdruck Datum
 2040 G0130300=22                                            'Datenblatt drucken
 2050 '
-2060 COLSEP=14           'Offset Colum Feldname to Column Wertefeld (Pünktchen)
+2060 COLSEP=14          'Offset Spalte Feldname zu Spalte Wertefeld (Pünktchen)
 2070 '
 2071 BSP$    =CHR$(8)                                                'Backspace
 2072 DEL$    =BSP$+"."+BSP$                                             'Delete
@@ -96,40 +104,29 @@
 2083 DELLINE$=ESC$+"K"                                           'Zeile löschen
 2085 DELHIGH$=ESC$+"+"                                'LW Helle Schrift löschen
 2086 '
-2087 DEF FNCUR$(ROW,COL)=ESC$+"Y"+CHR$(31+ROW)+CHR$(31+COL) 'Cursor positionieren
-2088 HOME$=FNCUR$(3,1)                                    'Cursor Home Position
-2089 '
-2090 DEF FNPAD$(ROW,COL,A$,LNG)=FNCUR$(ROW,COL)+HION$+A$+HIOFF$+STRING$(LNG-LEN(A$),".")
+2087 DEF FNNUM$(I)=MID$(STR$(I),2,99)                 'Zahl in String umwandeln
+2088 DEF FNPAD$(R,C,A$,L)=FNCUR$(R,C)+HION$+A$+HIOFF$+STRING$(L-LEN(A$),".")
+2089 DEF FNCUR$(R,C)=ESC$+"Y"+CHR$(31+R)+CHR$(31+C)       'Cursor positionieren
+2090 HOME$=FNCUR$(3,1)                                    'Cursor Home Position
 2091 '
-2092 DEF FNNUM$(I)=MID$(STR$(I),2,99)                 'Convert number to string
-2097 ' 
 2098 ON ERROR GOTO 18110                               'Programmfehler abfangen
 2099 '
 2100 GOSUB 10050    'Tasten deaktivieren, ASCII-Codes für Cursortasten vergeben
 2120 '
-2130 ' *** Beginn des Mitgliederverwaltungsprogramms **************************
+2130 ' ####################  Mitgliederverwaltungsprogramm ####################
 2140 '
 2150 MT$="MITGLIEDERVERWALTUNG":MI$="G-010000":GOSUB 13700         'Basis-Maske
 2160 Q$="Bitte Daten-Diskette in Laufwerk B einlegen. Bereit?":GOSUB 12590 'Ja/Nein-Frage
 2170 IF NOT ISYES THEN 18240                                      'Programmende
 2180 '
-2190 N$="Einen Moment bitte...":GOSUB 13490                 'Nachricht anzeigen
+2190 N$="Einen Moment bitte...":GOSUB 13570 'Nachricht anzeigen, F-Tasten ausblenden
 2200 GOSUB 11510                                                  'MEMMAX lesen
 2210 GOSUB 10970                              'Stammsatzfeld-Definitionen lesen
 2220 GOSUB 12100                                       'Stammsatz-Datei fielden
 2230 GOSUB 14370                           'Verwendungsnachweis-Dateien fielden
 2240 GOSUB 17780              'Hilfe-Text-Dateien fielden, Zeilenbereiche lesen
-2250 GOSUB 13630                                             'Nachricht löschen
-2251 '
-2252 SEARCHNUMSMAX=2
-2253 DIM SEARCHNUMS$(SEARCHNUMSMAX)
-2254 SEARCHNUMS$(1)=FNNUM$(1)
-2255 '*** TODO SEARCHNUMS$(2)=FNNUM$(MEMMAX)
-2256 DIM SEARCHNUMSROW(SEARCHNUMSMAX)
-2257 SEARCHNUMSROW(1)=4
-2258 SEARCHNUMSROW(2)=6
 2260 '
-2270 ' ###################### Mitgliederverwaltungs-Menü ######################
+2270 ' *** Mitgliederverwaltungs-Menü *****************************************
 2280 '
 2290 MT$="MITGLIEDERVERWALTUNG":MI$="G-010000":GOSUB 13700         'Basis-Maske
 2300 FKEYS$="":GOSUB 13810                                 'F-Tasten einblenden
@@ -187,9 +184,9 @@
 2820 IF FKEY=3 THEN GOSUB 2910:GOTO 2290              'Exit "Stammsatz anlegen"
 2830 IF FKEY<>4 THEN 2880
 2840   GOSUB 14210                              'Zum Hauptmenü?-Frage (einfach)
-2850   IF NOT ISYES THEN GOSUB 13810:GOTO 2690             'F-Tasten einblenden
-2860   GOSUB 2910                                     'Exit "Stammsatz anlegen"
-2870   GOTO 18240                                                 'Programmende
+2850   IF ISYES THEN GOSUB 2910:GOTO 18240 'Exit "Stammsatz anlegen" 'Programmende 
+2860   GOSUB 13810                                         'F-Tasten einblenden
+2870   GOTO 2690
 2880 IF FKEY=7 THEN GOSUB 2980:GOTO 2590            'Exit "Stammsatz anlegen" 2
 2890 '
 2900 ' *** SUB Exit "Stammsatz anlegen"
@@ -225,21 +222,20 @@
 3210 IF FKEY=3 THEN 2290
 3220 IF FKEY=4 THEN GOSUB 14130:GOTO 3180                 'Zum Hauptmenü?-Frage
 3230 '
-3240 M=VAL(TEXTOUT$)                                        'RETURN verarbeiten
+3240 M=VAL(TEXTOUT$)                                       'Eingabe verarbeiten
 3250 IF M>=1 AND M<=MEMMAX THEN 3290
-3260   N$="Diese Mitgliedsnummer gibt es nicht.":GOSUB 13490         'Nachricht anzeigen
+3260   N$="Diese Mitgliedsnummer gibt es nicht.":GOSUB 13490 'Nachricht anzeigen
 3270   ISINPUTOK=FALSE
 3280   GOTO 3170
 3290 MEMNUM=M
 3300 N$="Stammsatz wird gelesen...":GOSUB 13570 'Nachricht anzeigen, F-Tasten ausblenden
 3310 GOSUB 12160                                               'Stammsatz lesen
-3320 GOSUB 13630                                             'Nachricht löschen
 3330 '
+3335 F=1
 3340 GOSUB 13700                                                   'Basis-Maske
 3350 FKEYS$="<F7>=Speichern":GOSUB 13810                   'F-Tasten einblenden
 3360 GOSUB 12050                                      'Mitgliedsnummer ausgeben
 3370 GOSUB 11790          'Feldnamen und Feldwerte mit Feldplatzhalter ausgeben
-3380 F=1
 3390 R=FLDROW(F):C=FLDCOL(F)+COLSEP:LNG=FLDLNG(F):TYP=FLDTYP(F):ISMAND=FLDISMAND(F)
 3400 FKEYMASK$="12347":CKEYMASK$="12":TEXTIN$=FLDDAT$(F)
 3410 GOSUB 10370                                                  'Feld-Eingabe
@@ -258,9 +254,9 @@
 3540 IF FKEY=3 THEN GOSUB 3630:GOTO 2290               'Exit "Stammsatz ändern"
 3550 IF FKEY<>4 THEN 3600 
 3560   GOSUB 14210                              'Zum Hauptmenü?-Frage (einfach)
-3570   IF NOT ISYES THEN GOSUB 13810:GOTO 3410             'F-Tasten einblenden
-3580   GOSUB 3630                                      'Exit "Stammsatz ändern"
-3590   GOTO 18240                                                 'Programmende
+3570   IF ISYES THEN GOSUB 3630:GOTO 18240 'Exit "Stammsatz ändern" 'Programmende
+3580   GOSUB 13810                                         'F-Tasten einblenden
+3590   GOTO 3410                                                
 3600 IF FKEY=7 THEN GOSUB 3670:GOTO 3080             'Exit "Stammsatz ändern" 2
 3610 '
 3620 ' *** SUB Exit "Stammsatz ändern"
@@ -294,7 +290,7 @@
 3880 IF FKEY=3 THEN 2290
 3890 IF FKEY=4 THEN GOSUB 14130:GOTO 3850                 'Zum Hauptmenü?-Frage
 3900 '
-3910 M=VAL(TEXTOUT$)                                        'RETURN verarbeiten
+3910 M=VAL(TEXTOUT$)                                        'Eingabeverarbeiten
 3920 IF M>=1 AND M<=MEMMAX THEN 3960
 3930   N$="Diese Mitgliedsnummer gibt es nicht.":GOSUB 13490         'Nachricht anzeigen
 3940   ISINPUTOK=FALSE
@@ -337,7 +333,7 @@
 4290 IF FKEY=3 THEN 2290
 4300 IF FKEY=4 THEN GOSUB 14130:GOTO 4260                 'Zum Hauptmenü?-Frage
 4310 '
-4320 M=VAL(TEXTOUT$)                                        'RETURN verarbeiten
+4320 M=VAL(TEXTOUT$)                                       'Eingabe verarbeiten
 4330 IF M>=1 AND M<=MEMMAX THEN 4370
 4340   N$="Diese Mitgliedsnummer gibt es nicht.":GOSUB 13490         'Nachricht anzeigen
 4350   ISINPUTOK=FALSE
@@ -351,7 +347,10 @@
 4430 GOSUB 12050                                      'Mitgliedsnummer ausgeben
 4440 GOSUB 11790          'Feldnamen und Feldwerte mit Feldplatzhalter ausgeben
 4450 GOSUB 16420                                         'Drucker bereit?-Frage
-4460 IF ISYES THEN GOSUB 17110            'Stammsatz drucken (Bildschirmformat)
+4460 IF NOT ISYES THEN 4480
+4461   N$="Stammsatz wird gedruckt...":GOSUB 13570 'Nachricht anzeigen, F-Tasten ausblenden
+4462   GOSUB 17110                        'Stammsatz drucken (Bildschirmformat)
+4463   GOSUB 13630                                           'Nachricht löschen
 4480 GOTO 4160
 4490 '
 4500 ' *** Stammsatz suchen (und drucken) von 05*************** ***************
@@ -744,7 +743,7 @@
 8270 IF FKEY=3 THEN 2290
 8280 IF FKEY=4 THEN GOSUB 14130:GOTO 8200                 'Zum Hauptmenü?-Frage
 8290 '
-8300 D$=TEXTOUT$:GOSUB 13030                    'Test Datum 'RETURN verarbeiten
+8300 D$=TEXTOUT$:GOSUB 13030                    'Test Datum 'Eingabe verarbeiten
 8310 IF NOT ISINPUTOK THEN N$=DATUM$:GOSUB 13490:GOTO 8190  'Nachricht anzeigen
 8320 PRINT FNCUR$(7,37);HION$;DATUM$;HIOFF$
 8330 '
@@ -762,8 +761,8 @@
 8450 '
 8460 ' *** Komplette Mitgliedsliste drucken
 8470 SEARCHMODE=BYNUMS
-8480 ISCOMPLETE=TRUE
-8490 NUMSUCH1=1:NUMSUCH2=MEMMAX
+8480 NUMSUCH1=1:NUMSUCH2=MEMMAX
+8490 ISCOMPLETE=TRUE
 8500 GOSUB 16420                                         'Drucker bereit?-Frage
 8510 IF NOT ISYES THEN 8200
 8520 '
@@ -818,17 +817,14 @@
 8990 IF FKEY=3 THEN 2290
 9000 IF FKEY=4 THEN GOSUB 14130:GOTO 8960                 'Zum Hauptmenü?-Frage
 9010 '
-9020 M=VAL(TEXTOUT$)                                        'RETURN verarbeiten
+9020 M=VAL(TEXTOUT$)                                       'Eingabe verarbeiten
 9030 IF M>=1 AND M<=MEMMAX THEN 9070
 9040   N$="Diese Mitgliedsnummer gibt es nicht.":GOSUB 13490         'Nachricht anzeigen
 9050   ISINPUTOK=FALSE
 9060   GOTO 8950
 9070 MEMNUM=M
 9080 GOSUB 16420                                         'Drucker bereit?-Frage
-9090 IF ISYES THEN 9130
-9100   GOSUB 13810                                         'F-Tasten einblenden
-9110   TEXTIN$=TEXTOUT$
-9120   GOTO 8950
+9090 IF NOT ISYES THEN 8950
 9130 N$="Datenblatt drucken...":GOSUB 13570     'Nachricht anzeigen, F-Tasten ausblenden
 9140 GOSUB 12160                                               'Stammsatz lesen
 9150 FULLNAME$ = FLDDAT$(1)+" "+FLDDAT$(2)
@@ -1010,8 +1006,8 @@
 11670 ' IN: FLDMAX
 11680 FOR I=1 TO FLDMAX
 11690   R=FLDROW(I)
-11700   C=FLDCOL(I)+COLSEP
-11710   PRINT FNPAD$(R,C,FLDDAT$(I),FLDLNG(I))
+11700   C=FLDCOL(I)
+11710   PRINT FNPAD$(R,C+COLSEP,FLDDAT$(I),FLDLNG(I))
 11730 NEXT I
 11740 RETURN
 11750 '
@@ -1022,8 +1018,7 @@
 11800   R=FLDROW(I)
 11810   C=FLDCOL(I)
 11820   PRINT FNCUR$(R,C);FLDNAM$(I)
-11830   C=C+COLSEP
-11840   PRINT FNPAD$(R,C,FLDDAT$(I),FLDLNG(I))
+11840   PRINT FNPAD$(R,C+COLSEP,FLDDAT$(I),FLDLNG(I))
 11860 NEXT I
 11870 RETURN
 11880 '
@@ -1034,8 +1029,7 @@
 11930   R=FLDROW(I)
 11940   C=FLDCOL(I)
 11950   PRINT FNCUR$(R,C);FLDNAM$(I)
-11960   C=C+COLSEP
-11970   PRINT FNPAD$(R,C,FLDSEARCH$(I),FLDLNG(I))
+11970   PRINT FNPAD$(R,C+COLSEP,FLDSEARCH$(I),FLDLNG(I))
 11990 NEXT I
 12000 RETURN
 12010 '
@@ -1048,7 +1042,7 @@
 12080 ' *** FIELDen der Stammsatz-Datei *************************************** 
 12090 '
 12100 OPEN "R",#2,"B:MV.DAT",489
-12110 FIELD #2,250 AS XSTAMMSATZDAT1$,238 AS XSTAMMSATZDAT2$
+12110 FIELD #2,250 AS XSTDAT1$,238 AS XSTDAT2$
 12120 RETURN
 12130 '
 12140 ' *** Stammsatz von Disk lesen ******************************************
@@ -1057,7 +1051,7 @@
 12170 P=1
 12180 FOR I=1 TO 14
 12190   LNG=FLDLNG(I)+1
-12200   TMP$=MID$(XSTAMMSATZDAT1$,P,LNG)
+12200   TMP$=MID$(XSTDAT1$,P,LNG)
 12210   L=ASC(LEFT$(TMP$,1))
 12220   FLDDAT$(I)=MID$(TMP$,2,L)
 12230   P=P+LNG
@@ -1065,7 +1059,7 @@
 12250 P=1
 12260 FOR I=15 TO FLDMAX
 12270   LNG=FLDLNG(I)+1
-12280   TMP$=MID$(XSTAMMSATZDAT2$,P,LNG)
+12280   TMP$=MID$(XSTDAT2$,P,LNG)
 12290   L=ASC(LEFT$(TMP$,1))
 12300   FLDDAT$(I)=MID$(TMP$,2,L)
 12310   P=P+LNG
@@ -1081,14 +1075,14 @@
 12410   L=LEN(FLDDAT$(I))
 12420   TMP$=TMP$+CHR$(L)+FLDDAT$(I)+SPACE$(LNG-LEN(FLDDAT$(I)))
 12430 NEXT I
-12440 LSET XSTAMMSATZDAT1$=TMP$
+12440 LSET XSTDAT1$=TMP$
 12450 TMP$=""
 12460 FOR I=15 TO FLDMAX
 12470   LNG=FLDLNG(I)
 12480   L=LEN(FLDDAT$(I))
 12490   TMP$=TMP$+CHR$(L)+FLDDAT$(I)+SPACE$(LNG-LEN(FLDDAT$(I)))
 12500 NEXT I
-12510 LSET XSTAMMSATZDAT2$=TMP$
+12510 LSET XSTDAT2$=TMP$
 12520 PUT #2,MEMNUM
 12530 RETURN
 12540 '
@@ -1103,7 +1097,8 @@
 12630 IF ANSWER$="N" OR ANSWER$="n" THEN ISYES=FALSE:GOTO 12641
 12640 GOTO 12610
 12641 GOSUB 13630                                            'Nachricht löschen
-12642 RETURN
+12642 GOSUB 13810                                          'F-Tasten einblenden
+12643 RETURN
 12650 '
 12660 ' *** Testbereich 1 (Alpha) *********************************************
 12670 '
@@ -1254,14 +1249,12 @@
 14120 '
 14130 GOSUB 14210                               'Zum Hauptmenü?-Frage (einfach)
 14140 IF ISYES THEN 18240                                         'Programmende
-14150 GOSUB 13810                                          'F-Tasten einblenden
 14160 RETURN
 14170 '
 14180 ' *** 'Zum Hauptmenü?-Frage (einfach) ***********************************
 14190 '
 14200 ' OUT: ISYES (TRUE, FALSE)
 14210 Q$="Wollen Sie wirklich ins Hauptmenü?":GOSUB 12590        'Ja/Nein-Frage
-14220 GOSUB 13630                                            'Nachricht löschen
 14230 RETURN
 14240 '
 14250 ' *** Rückkehr aus Hilfe-Text? ******************************************
@@ -1529,8 +1522,8 @@
 16890 RETURN
 16900 '
 16910 ' *** Adressaufkleber drucken *******************************************
+16911 '
 16930 I$=SPACE$(3)
-16940 '
 16950 PRINT I$;FLDDAT$(7)                                               'Anrede
 16960 PRINT I$;FLDDAT$(2);" ";FLDDAT$(1)                      'Vorname Nachname
 16970 PRINT
