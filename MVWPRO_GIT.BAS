@@ -1259,10 +1259,10 @@
 14240 '
 14250 ' *** Rückkehr aus Hilfe-Text? ******************************************
 14260 '
-14270 N$="Zurück? (J=Ja)":GOSUB 13490                       'Nachricht anzeigen
-14280 GOSUB 12600                             'Ja/Nein-Frage ohne String-Koncat
-14290 IF NOT ISYES THEN 14270
-14300 RETURN
+14270 GOSUB 10920                                          'Tastatur entprellen
+14271 N$="Zurück mit Taste.":GOSUB 13490                    'Nachricht anzeigen
+14272 IF INKEY$="" THEN 14272
+14273 RETURN
 14310 '
 14320 ' **** VN - Subroutines, permitting one page handling *******************
 14330 ' ****         by 04********** 21*******              *******************
