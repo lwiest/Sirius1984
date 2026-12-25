@@ -745,7 +745,7 @@
 8290 '
 8300 D$=TEXTOUT$:GOSUB 13030                    'Test Datum 'Eingabe verarbeiten
 8310 IF NOT ISINPUTOK THEN N$=DATUM$:GOSUB 13490:GOTO 8190  'Nachricht anzeigen
-8320 PRINT FNCUR$(7,37);HION$;DATUM$;HIOFF$
+8320 PRINT FNCUR$(7,38);HION$;DATUM$;HIOFF$
 8330 '
 8340 ISPRINT=TRUE 
 8350 IF NKEY=2 THEN 8470
@@ -1625,7 +1625,7 @@
 18053 '
 18054 GOSUB 10920                                          'Tastatur entprellen
 18055 N$="Zurück mit Taste.":GOSUB 13490                    'Nachricht anzeigen
-18056 IF INKEY$="" THEN 18055
+18056 IF INKEY$="" THEN 18056
 18057 RETURN
 18060 '
 18070 ' ### PROGRAMMFEHLER, PROGRAMMENDE ######################################
