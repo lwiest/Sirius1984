@@ -745,6 +745,7 @@
 8290 '
 8300 D$=TEXTOUT$:GOSUB 13030                    'Test Datum 'Eingabe verarbeiten
 8310 IF NOT ISINPUTOK THEN N$=DATUM$:GOSUB 13490:GOTO 8190  'Nachricht anzeigen
+8311 SAVPRINTDAT$=DATUM$
 8320 PRINT FNCUR$(7,38);HION$;DATUM$;HIOFF$
 8330 '
 8340 ISPRINT=TRUE 
@@ -1198,7 +1199,7 @@
 13680 ' IN: MT$ - Menü-Titel
 13690 ' IN: MI$ - Menu-ID
 13700 PRINT CUROFF$;CLS$;
-13710 PRINT "00**********************";
+13710 PRINT "00**********************"   'LW workaround quirk in display driver
 13720 PRINT FNCUR$(1,(80-LEN(MT$))/2+1);MT$;FNCUR$(1,72);MI$
 13730 PRINT ROWSEP$
 13740 PRINT FNCUR$(21,1);
@@ -1208,8 +1209,8 @@
 13780 ' *** F-Tasten einblenden ***********************************************
 13790 '
 13800 ' IN: FKEYS$ - Zusätzliche F-Tasten 
-13810 PRINT FNCUR$(23,1);"<F1>=Hilfe <F2>=Zurück <F3>=Anfang <F4>=Hauptmenü";
-13820 IF FKEYS$<>"" THEN PRINT " ";FKEYS$;HOME$ ELSE PRINT             'LW Hack
+13810 PRINT FNCUR$(23,1);"<F1>=Hilfe <F2>=Zurück <F3>=Anfang <F4>=Hauptmenü"
+13820 IF FKEYS$<>"" THEN PRINT FNCUR$(23,50);" ";FKEYS$;HOME$ ELSE PRINT    'LW Hack
 13830 RETURN
 13840 '
 13850 ' *** restliche funktionstasten bei Verw.-nachweis ausgeben
